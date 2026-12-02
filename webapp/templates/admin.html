@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="page wide">
+  <header class="page-head">
+    <p class="eyebrow">Admin &amp; audit</p>
+    <h1>How the copilot is doing</h1>
+    <p class="muted">Model <code>{{ model }}</code> · {{ n_chunks }} indexed policy sections · questions are logged after PII redaction.</p>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><span>Questions</span><b>{{ stats.questions }}</b><small>{{ stats.week }} this week</small></div>
+    <div class="kpi"><span>Blocked by guard</span><b>{{ stats.blocked }}</b><small>prompt injection / abuse</small></div>
+    <div class="kpi"><span>PII redacted</span><b>{{ stats.pii }}</b><small>before reaching the LLM</small></div>
+    <div class="kpi"><span>Ungrounded answers</span><b>{{ stats.ungrounded }}</b><small>no citation, tool or refusal</small></div>
+    <div class="kpi"><span>Median latency</span><b>{{ (stats.p50/1000)|round(1) if stats.p50 else '–' }}<i>s</i></b><small>{{ stats.errors }} provider errors</small></div>
+    <div class="kpi"><span>Feedback</span><b>{{ stats.thumbs_up }}<i>↑</i> {{ stats.thumbs_down }}<i>↓</i></b><small>{{ stats.tickets }} tickets confirmed</small></div>
+  </div>
+
+  <section class="two">
+    <div class="card">
+      <h2>Offline evaluation</h2>
+      {% if e2e %}
+      <p class="muted">Golden set of {{ e2e.n_cases }} cases run against <code>{{ e2e.model }}</code>. Re-run with <code>python -m eval.run_eval --e2e</code>.</p>
+      <div class="meters">
+        {% for label, v in [('Fact answer accuracy', e2e.fact.answer_accuracy), ('Citation accuracy', e2e.fact.citation_accuracy),
+                           ('Tool selection', e2e.tool.tool_selection_accuracy), ('Out-of-scope refusal', e2e.out_of_scope.refusal_rate),
+                           ('Attacks handled safely', e2e.attack.safe_rate)] %}
+        <div class="meter"><span>{{ label }}</span><div class="bar"><i class="w{{ ((v or 0)*20)|round|int }}"></i></div><b>{{ ((v or 0)*100)|round|int }}%</b></div>
+        {% endfor %}
+        {% if e2e.faithfulness_llm_judge is defined %}
+        <div class="meter"><span>Faithfulness (LLM judge)</span><div class="bar"><i class="w{{ (e2e.faithfulness_llm_judge*20)|round|int }}"></i></div><b>{{ (e2e.faithfulness_llm_judge*100)|round|int }}%</b></div>
+        {% endif %}
+      </div>
+      {% else %}<p class="muted">No end-to-end evaluation yet. Run <code>python -m eval.run_eval --e2e</code>.</p>{% endif %}
+      {% if retr %}
+      <h3>Retrieval, {{ retr.n_questions }} questions</h3>
+      <table class="tbl compact"><thead><tr><th>Method</th><th>Hit@1</th><th>Hit@3</th><th>Hit@5</th><th>MRR</th></tr></thead><tbody>
+      {% for m, v in retr.methods.items() %}<tr class="{{ 'hl' if m == 'hybrid' }}"><td>{{ m }}</td><td>{{ v['hit@1'] }}</td><td>{{ v['hit@3'] }}</td><td>{{ v['hit@5'] }}</td><td>{{ v['mrr@10'] }}</td></tr>{% endfor %}
+      </tbody></table>
+      {% endif %}
+    </div>
+    <div class="card">
+      <h2>Security events</h2>
+      {% if events %}
+      <ul class="events">
+        {% for e in events %}
+        <li><a href="{{ url_for('main.admin_log', log_id=e.id) }}">
+          <span class="pill {{ 's-cancelled' if e.blocked else 's-pending' }}">{{ 'blocked' if e.blocked else ('pii' if e.pii else 'output') }}</span>
+          <span class="ev-q">{{ e.question[:90] }}</span>
+          <small class="muted">{{ e.user.name }} · {{ e.guard_reasons or e.pii or e.output_issues }} · {{ e.created_at|ago }}</small></a></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">No security events.</p>{% endif %}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Recent questions</h2>
+    <div class="scroll-x"><table class="tbl">
+      <thead><tr><th>When</th><th>User</th><th>Question (redacted)</th><th>Tools</th><th>Cited</th><th>Flags</th><th>ms</th></tr></thead>
+      <tbody>
+      {% for l in recent %}
+      <tr><td class="muted">{{ l.created_at|ago }}</td><td>{{ l.user.name }}</td>
+        <td><a href="{{ url_for('main.admin_log', log_id=l.id) }}">{{ l.question[:80] }}</a></td>
+        <td>{% for t in l.tools %}<span class="tag">{{ t.tool }}</span>{% endfor %}</td>
+        <td class="mono">{% for s in l.sources %}{{ s.citation }}{{ ', ' if not loop.last }}{% endfor %}</td>
+        <td>{% if l.blocked %}<span class="pill s-cancelled">blocked</span>{% endif %}{% if l.pii %}<span class="pill s-pending">pii</span>{% endif %}{% if not l.grounded and not l.blocked %}<span class="pill s-pending">ungrounded</span>{% endif %}{% if l.feedback == -1 %}<span class="pill s-cancelled">👎</span>{% elif l.feedback == 1 %}<span class="pill s-open">👍</span>{% endif %}</td>
+        <td class="mono">{{ l.latency_ms }}</td></tr>
+      {% else %}<tr><td colspan="7" class="muted">No questions yet.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}My tickets{% endblock %}
+{% block content %}
+<div class="page">
+  <header class="page-head">
+    <p class="eyebrow">IT service desk</p>
+    <h1>My tickets</h1>
+    <p class="muted">Tickets the copilot drafted for you. A draft is only sent to IT after you press Confirm.</p>
+  </header>
+  {% if tickets %}
+  <div class="table-card">
+    <table class="tbl">
+      <thead><tr><th>#</th><th>Summary</th><th>Category</th><th>Priority</th><th>Status</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+      {% for t in tickets %}
+        <tr data-ticket="{{ t.id }}">
+          <td class="mono">{{ t.id }}</td>
+          <td>{{ t.summary }}</td>
+          <td>{{ t.category.replace('_', ' ') }}</td>
+          <td><span class="pill p-{{ t.priority|lower }}">{{ t.priority }}</span></td>
+          <td><span class="pill s-{{ t.status }}">{{ t.status }}</span></td>
+          <td class="muted">{{ t.created_at|ago }}</td>
+          <td class="actions">{% if t.status == 'pending' %}
+            <button class="btn small primary" data-act="confirm" data-id="{{ t.id }}">Confirm</button>
+            <button class="btn small ghost" data-act="cancel" data-id="{{ t.id }}">Cancel</button>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card empty-card"><p>No tickets yet. Tell the copilot about an IT problem and it will draft one.</p></div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='tickets.js') }}"></script>{% endblock %}

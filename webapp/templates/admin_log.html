@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Log #{{ log.id }}{% endblock %}
+{% block content %}
+<div class="page narrow">
+  <a class="back" href="{{ url_for('main.admin') }}">← Admin</a>
+  <header class="page-head">
+    <p class="eyebrow">Audit record #{{ log.id }} · {{ log.user.name }} · {{ log.created_at.strftime('%d %b %Y %H:%M') }} UTC · {{ log.model }} · {{ log.latency_ms }} ms</p>
+    <h1 class="q-title">{{ log.question }}</h1>
+  </header>
+  <div class="card prose">{{ html }}</div>
+  <div class="card">
+    <h2>Trace</h2>
+    <dl class="trace">
+      <dt>Input guard</dt><dd>{{ 'BLOCKED' if log.blocked else 'allowed' }}{% if log.guard_reasons %} · rules: {{ log.guard_reasons }}{% endif %}</dd>
+      <dt>PII redacted</dt><dd>{{ log.pii or 'none' }}</dd>
+      <dt>Output checks</dt><dd>{{ log.output_issues or 'passed' }}</dd>
+      <dt>Grounded</dt><dd>{{ 'yes' if log.grounded else 'no' }}{% if log.low_relevance %} · low retrieval relevance{% endif %}</dd>
+      {% if log.error %}<dt>Error</dt><dd>{{ log.error }}</dd>{% endif %}
+    </dl>
+    {% if log.tools %}<h3>Tool calls</h3>
+      {% for t in log.tools %}<pre class="code">{{ t.tool }}({{ t.args|tojson }})
+→ {{ t.result|tojson }}</pre>{% endfor %}{% endif %}
+    {% if log.sources %}<h3>Cited sources</h3>
+      {% for s in log.sources %}<div class="src-card static"><div class="src-top"><span class="cite static">{{ s.n }}</span><b>{{ s.citation }}</b><span class="muted">{{ s.heading }}</span></div><p>{{ s.text }}</p></div>{% endfor %}{% endif %}
+  </div>
+</div>
+{% endblock %}

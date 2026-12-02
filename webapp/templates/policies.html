@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Policy library{% endblock %}
+{% block content %}
+<div class="page">
+  <header class="page-head">
+    <p class="eyebrow">Knowledge base</p>
+    <h1>Policy library</h1>
+    <p class="muted">The documents the copilot answers from. Each section is indexed separately so answers can cite the exact clause.</p>
+  </header>
+  <div class="doc-grid">
+    {% for d in docs %}
+    <a class="doc-card" href="{{ url_for('main.policy_doc', doc_id=d.doc_id) }}">
+      <span class="doc-id">{{ d.doc_id }}</span>
+      <h3>{{ d.title }}</h3>
+      <p class="muted">{{ d.owner }} · v{{ d.version }} · effective {{ d.effective }}</p>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

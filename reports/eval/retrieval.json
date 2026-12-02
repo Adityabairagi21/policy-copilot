@@ -1,0 +1,81 @@
+{
+  "n_questions": 35,
+  "n_chunks": 79,
+  "methods": {
+    "hybrid": {
+      "hit@1": 0.886,
+      "hit@3": 0.971,
+      "hit@5": 1.0,
+      "mrr@10": 0.936,
+      "misses@5": []
+    },
+    "dense": {
+      "hit@1": 0.857,
+      "hit@3": 0.943,
+      "hit@5": 0.971,
+      "mrr@10": 0.902,
+      "misses@5": [
+        {
+          "id": "F23",
+          "top3": [
+            "HR-03#4.2",
+            "HR-03#6",
+            "HR-03#1"
+          ],
+          "gold": [
+            "HR-02#4"
+          ]
+        }
+      ]
+    },
+    "bm25": {
+      "hit@1": 0.657,
+      "hit@3": 0.914,
+      "hit@5": 0.943,
+      "mrr@10": 0.782,
+      "misses@5": [
+        {
+          "id": "F06",
+          "top3": [
+            "HR-04#4",
+            "HR-04#3",
+            "HR-04#5"
+          ],
+          "gold": [
+            "HR-01#3.3"
+          ]
+        },
+        {
+          "id": "F18",
+          "top3": [
+            "HR-01#6.1",
+            "HR-03#7",
+            "HR-01#6.3"
+          ],
+          "gold": [
+            "HR-03#4.2"
+          ]
+        }
+      ]
+    }
+  },
+  "scope_signal": {
+    "in_scope_max_dense": {
+      "min": 0.303,
+      "median": 0.609
+    },
+    "out_of_scope_max_dense": {
+      "max": 0.493,
+      "median": 0.246,
+      "values": [
+        0.493,
+        0.095,
+        0.17,
+        0.402,
+        0.246
+      ]
+    },
+    "threshold": 0.3,
+    "in_scope_below_threshold": 0
+  }
+}

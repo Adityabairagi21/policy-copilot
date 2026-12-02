@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body_class %}auth{% endblock %}
+{% block public %}
+<div class="auth-wrap">
+  <section class="auth-art">
+    <div class="auth-brand"><img src="{{ url_for('static', filename='mark.svg') }}" alt="" width="32" height="32"> Corvane Systems</div>
+    <h1>Every policy answer,<br><em>with the clause it came from.</em></h1>
+    <p>Ask about leave, travel, security or conduct. Policy Copilot answers from Corvane's own policy library,
+      cites the exact section, and can check your leave or draft an IT ticket for you.</p>
+    <div class="auth-quote">
+      <div class="q">“What is the hotel limit in Pune?”</div>
+      <div class="a">INR 7,000 per night, since Pune is a Tier 1 city. <span class="cite static">1</span></div>
+      <div class="src">FIN-01 §4.1 · Travel and Expense Reimbursement Policy</div>
+    </div>
+  </section>
+  <section class="auth-form">
+    <form method="post" class="card form" autocomplete="on">
+      <h2>Sign in</h2>
+      <p class="muted">Use your Corvane account.</p>
+      {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Work email<input name="email" type="email" required autofocus value="{{ request.form.email or '' }}"></label>
+      <label>Password<input name="password" type="password" required></label>
+      <button class="btn primary" type="submit">Sign in</button>
+      <p class="fine">Demo accounts are listed in <code>instance/demo_credentials.txt</code>.</p>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Ask{% endblock %}
+{% block content %}
+<div class="chat" data-conversation="{{ conversation }}">
+  <section class="thread-col">
+    <div class="thread" id="thread" aria-live="polite">
+      <div class="empty" id="empty">
+        <p class="eyebrow">Policy Copilot</p>
+        <h1>Hi {{ current_user.first_name }}, what do you need to know?</h1>
+        <p class="muted">Answers come only from Corvane's policy library, and every one cites its section.
+          I can also check your leave balance, work out expense limits and draft IT tickets.</p>
+        <div class="chips">
+          {% for s in suggestions %}<button type="button" class="chip" data-q="{{ s }}">{{ s }}</button>{% endfor %}
+        </div>
+      </div>
+    </div>
+    <form class="composer" id="composer">
+      <textarea id="q" rows="1" maxlength="1000" placeholder="Ask a policy question…" aria-label="Your question"></textarea>
+      <button class="send" type="submit" aria-label="Send"><span class="ico ico-send"></span></button>
+      <p class="hint">Don't paste Aadhaar, PAN or card numbers. If you do, they're masked before anything is processed.</p>
+    </form>
+  </section>
+  <aside class="sources-col" id="sources">
+    <div class="sources-head"><h2>Sources</h2><span class="muted" id="src-count">Cited sections appear here</span></div>
+    <div id="src-list" class="src-list"></div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='chat.js') }}"></script>{% endblock %}

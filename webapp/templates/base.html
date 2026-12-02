@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Policy Copilot{% endblock %} · Corvane</title>
+  <link rel="icon" href="{{ url_for('static', filename='mark.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% if current_user.is_authenticated %}
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="{{ url_for('main.chat') }}">
+      <img src="{{ url_for('static', filename='mark.svg') }}" alt="" width="28" height="28">
+      <span><b>Policy Copilot</b><small>Corvane Systems</small></span>
+    </a>
+    <nav>
+      {% set ep = request.endpoint %}
+      <a href="{{ url_for('main.chat') }}" class="{{ 'on' if ep == 'main.chat' }}"><span class="ico ico-chat"></span>Ask</a>
+      <a href="{{ url_for('main.tickets') }}" class="{{ 'on' if ep == 'main.tickets' }}"><span class="ico ico-ticket"></span>My tickets</a>
+      <a href="{{ url_for('main.policies') }}" class="{{ 'on' if ep in ('main.policies','main.policy_doc') }}"><span class="ico ico-book"></span>Policy library</a>
+      {% if current_user.is_admin %}
+      <a href="{{ url_for('main.admin') }}" class="{{ 'on' if ep in ('main.admin','main.admin_log') }}"><span class="ico ico-shield"></span>Admin &amp; audit</a>
+      {% endif %}
+    </nav>
+    <div class="rail-foot">
+      <div class="who"><span class="avatar">{{ current_user.name[:1] }}</span>
+        <span><b>{{ current_user.name }}</b><small>{{ current_user.role|capitalize }} · {{ current_user.grade }}</small></span></div>
+      <form method="post" action="{{ url_for('main.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link" type="submit">Sign out</button>
+      </form>
+    </div>
+  </aside>
+  <main class="main">{% block content %}{% endblock %}</main>
+</div>
+{% else %}
+  {% block public %}{% endblock %}
+{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}<div class="page"><div class="card empty-card"><p class="eyebrow">Error {{ code }}</p><h1>{{ message }}</h1><a class="btn" href="{{ url_for('main.chat') }}">Back to Ask</a></div></div>{% endblock %}
+{% block public %}<div class="auth-wrap single"><div class="card empty-card"><p class="eyebrow">Error {{ code }}</p><h1>{{ message }}</h1><a class="btn" href="{{ url_for('main.login') }}">Sign in</a></div></div>{% endblock %}

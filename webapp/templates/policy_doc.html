@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.doc_id }}{% endblock %}
+{% block content %}
+<div class="page narrow">
+  <a class="back" href="{{ url_for('main.policies') }}">← Policy library</a>
+  <header class="page-head">
+    <p class="eyebrow">{{ meta.doc_id }} · {{ meta.owner }} · v{{ meta.version }} · effective {{ meta.effective }}</p>
+  </header>
+  <article class="prose policy">{{ html }}</article>
+</div>
+{% endblock %}
